@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Расписание</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,Roboto,sans-serif;}
+  body{background:#111317;color:#fff;padding:14px 16px;border-radius:22px;display:flex;justify-content:space-between;align-items:center;height:100vh;overflow:hidden;}
+  .left{width:52%;display:flex;flex-direction:column;justify-content:space-between;height:100%;}
+  .top{font-size:11px;color:#9aa0a6;font-weight:700;text-transform:uppercase;}
+  .top span{color:#ff453a;}
+  .main{font-size:22px;font-weight:800;line-height:1.15;margin:4px 0;}
+  .teacher{font-size:11px;color:#b0b5bc;}
+  .next{font-size:11px;color:#d0d4da;background:#1c1f26;padding:6px 8px;border-radius:10px;margin-top:6px;}
+  .next b{color:#ff453a;}
+  .right{width:45%;border-left:1px solid #262a33;padding-left:10px;display:flex;flex-direction:column;gap:4px;font-size:11px;color:#8e949e;}
+  .item.active{color:#ff453a;font-weight:700;}
+</style>
+</head>
+<body>
+  <div class="left">
+    <div>
+      <div class="top" id="top">ЗАГРУЗКА...</div>
+      <div class="main" id="subj">—</div>
+      <div class="teacher" id="teach"></div>
+    </div>
+    <div class="next" id="next"></div>
+  </div>
+  <div class="right" id="list"></div>
+
+<script>
+const data = {
+  1: [
+    {t:"08:00-08:40", e:840, s:"РОВ", c:"2108", p:"Давлетшина О.В."},
+    {t:"08:50-09:30", e:930, s:"Русский яз.", c:"2108", p:"Давлетшина О.В."},
+    {t:"09:45-10:25", e:1025, s:"Физкультура", c:"Большой 1", p:"Суслина С.Н."},
+    {t:"10:45-11:25", e:1125, s:"Математика", c:"2108", p:"Давлетшина О.В."},
+    {t:"11:45-12:25", e:1225, s:"Лит. чтение", c:"2108", p:"Давлетшина О.В."}
+  ],
+  2: [
+    {t:"08:00-08:40", e:840, s:"Лит. чтение", c:"2108", p:"Давлетшина О.В."},
+    {t:"08:50-09:30", e:930, s:"Англ. язык", c:"3304 / 2108", p:"Иброхимов / Ленчик"},
+    {t:"09:45-10:25", e:1025, s:"Математика", c:"2108", p:"Давлетшина О.В."},
+    {t:"10:45-11:25", e:1125, s:"Русский яз.", c:"2108", p:"Давлетшина О.В."},
+    {t:"11:45-12:25", e:1225, s:"Физкультура", c:"Средний 1", p:"Суслина С.Н."}
+  ],
+  3: [
+    {t:"08:00-08:40", e:840, s:"Лит. чтение", c:"ДО", p:"Давлетшина О.В."},
+    {t:"08:50-09:30", e:930, s:"Русский яз.", c:"ДО", p:"Давлетшина О.В."},
+    {t:"09:45-10:25", e:1025, s:"Математика", c:"ДО", p:"Давлетшина О.В."},
+    {t:"10:45-11:25", e:1125, s:"Окр. мир", c:"ДО", p:"Давлетшина О.В."},
+    {t:"11:45-12:25", e:1225, s:"ИЗО", c:"ДО", p:"Давлетшина О.В."}
+  ],
+  4: [
+    {t:"08:00-08:40", e:840, s:"Англ. язык", c:"3304 / 2108", p:"Иброхимов / Ленчик"},
+    {t:"08:50-09:30", e:930, s:"Русский яз.", c:"2108", p:"Давлетшина О.В."},
+    {t:"09:45-10:25", e:1025, s:"Окр. мир", c:"2108", p:"Давлетшина О.В."},
+    {t:"10:45-11:25", e:1125, s:"Лит. чтение", c:"2108", p:"Давлетшина О.В."},
+    {t:"11:45-12:25", e:1225, s:"Труд", c:"2108", p:"Давлетшина О.В."}
+  ],
+  5: [
+    {t:"08:00-08:40", e:840, s:"Русский яз.", c:"2108", p:"Давлетшина О.В."},
+    {t:"08:50-09:30", e:930, s:"Математика", c:"2108", p:"Давлетшина О.В."},
+    {t:"09:45-10:25", e:1025, s:"ОРКиСЭ", c:"2108", p:"Давлетшина О.В."},
+    {t:"10:45-11:25", e:1125, s:"Музыка", c:"2108", p:"Уколова А.А."}
+  ]
+};
+
+function upd(){
+  const now = new Date();
+  let d = now.getDay();
+  const hm = now.getHours()*100 + now.getMinutes();
+  const listEl = document.getElementById('list');
+  listEl.innerHTML = '';
+
+  if(!data[d]){
+    document.getElementById('top').innerHTML = 'ВЫХОДНОЙ';
+    document.getElementById('subj').innerText = 'Уроков нет';
+    document.getElementById('teach').innerText = 'Отдыхай!';
+    document.getElementById('next').innerHTML = '<b>В пн:</b> 1. РОВ (2108)';
+    listEl.innerHTML = '<div class="item">Пн: РОВ, Русский, Физ-ра, Матем, Лит-ра</div>';
+    return;
+  }
+
+  const lessons = data[d];
+  let cur = lessons.findIndex(x => hm < x.e);
+
+  lessons.forEach((l, i) => {
+    const div = document.createElement('div');
+    div.className = 'item' + (i === cur ? ' active' : '');
+    div.innerText = `${i+1}. ${l.s} (${l.c})`;
+    listEl.appendChild(div);
+  });
+
+  if(cur === -1){
+    document.getElementById('top').innerHTML = 'КОНЕЦ ДНЯ';
+    document.getElementById('subj').innerText = 'Уроки всё!';
+    document.getElementById('teach').innerText = 'Можно идти домой';
+    document.getElementById('next').innerHTML = '<b>Статус:</b> Свободен';
+  } else {
+    const L = lessons[cur];
+    document.getElementById('top').innerHTML = `КАБ. ${L.c} • <span>УРОК ${cur+1}</span>`;
+    document.getElementById('subj').innerText = L.s;
+    document.getElementById('teach').innerText = L.p;
+    const N = lessons[cur+1];
+    document.getElementById('next').innerHTML = N ? `<b>Далее:</b> ${N.s} (${N.c})` : `<b>Далее:</b> Домой!`;
+  }
+}
+upd();
+setInterval(upd, 30000);
+</script>
+</body>
+</html>
